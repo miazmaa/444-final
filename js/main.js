@@ -184,7 +184,6 @@ function loadPlayer()
     );
 }
 
-// Place the sunken ship on the seabed.
 function addSunkenShip()
 {
     const loader = new GLTFLoader();
@@ -206,6 +205,65 @@ function addSunkenShip()
         },
         undefined,
         ()=>setMessage("The sunken ship could not load. Check sunken_ship_low_poly.glb and the browser console.")
+    );
+}
+
+// Add repeated instances of a seabed plant or coral model.
+function addSceneryModel(path, placements, targetSize)
+{
+    const loader = new GLTFLoader();
+
+    loader.load(
+        path,
+        gltf=>{
+            for(const placement of placements)
+            {
+                const model = gltf.scene.clone(true);
+                const bounds = new THREE.Box3().setFromObject(model);
+                const size = bounds.getSize(new THREE.Vector3());
+                const largestDimension = Math.max(size.x, size.y, size.z);
+
+                if(largestDimension > 0)
+                    model.scale.setScalar(targetSize / largestDimension);
+
+                const scaledBounds = new THREE.Box3().setFromObject(model);
+                model.position.set(placement.x, 0, placement.z);
+                model.position.y -= scaledBounds.min.y;
+                model.rotation.y = placement.rotation || 0;
+
+                scene.add(model);
+            }
+        },
+        undefined,
+        ()=>setMessage(`${path} could not load. Check the asset and the browser console.`)
+    );
+}
+
+// Decorate the seabed with coral and seaweed.
+function addCoralAndSeaweed()
+{
+    addSceneryModel(
+        "models/coral.glb",
+        [
+            { x: -10, z: -8, rotation: 0.4 },
+            { x: 7, z: 8, rotation: 1.1 },
+            { x: 18, z: -12, rotation: 2.2 },
+            { x: -16, z: 14, rotation: 0.8 }
+        ],
+        3
+    );
+
+    addSceneryModel(
+        "models/seaweed.glb",
+        [
+            { x: -8, z: 12, rotation: 0.2 },
+            { x: -5, z: 14, rotation: 1.4 },
+            { x: 9, z: 15, rotation: 0.7 },
+            { x: 14, z: 6, rotation: 2.1 },
+            { x: -14, z: -5, rotation: 1.8 },
+            { x: 4, z: -14, rotation: 0.5 }
+        ],
+        2.5
     );
 }
 
@@ -359,6 +417,7 @@ function initialize()
     addLighting();
     addGround();
     addSunkenShip();
+    addCoralAndSeaweed();
     addCameraDebugVisuals();
     setupKeyboardControls();
     loadPlayer();
