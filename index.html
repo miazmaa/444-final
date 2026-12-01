@@ -9,16 +9,6 @@
             overflow:hidden;
         }
 
-        #score {
-            position:absolute;
-            top:20px;
-            left:20px;
-            color:white;
-            font-size:28px;
-            background:black;
-            padding:10px;
-        }
-
         #message {
             position:absolute;
             top:70px;
@@ -65,10 +55,6 @@
         }
 
         .ray-camera { background:#ff3b30; }
-        .ray-chair { background:#4de1c1; }
-        .ray-enemy { background:#ff9e35; }
-        .ray-pistol { background:#ffe45e; }
-
         @media (max-width:480px) {
             #ray-debug {
                 top:8px;
@@ -88,14 +74,10 @@
 
 <body>
 
-<div id="score">Score: 0</div>
 <div id="message"></div>
 <canvas id="ray-debug" width="180" height="180" aria-label="Top-down camera and raycast debug view"></canvas>
 <div id="ray-legend" aria-label="Raycast line colors">
-    <div><span class="ray-swatch ray-camera"></span>Camera / coins</div>
-    <div><span class="ray-swatch ray-chair"></span>Chair interaction</div>
-    <div><span class="ray-swatch ray-enemy"></span>Enemy detection</div>
-    <div><span class="ray-swatch ray-pistol"></span>Pistol shot</div>
+    <div><span class="ray-swatch ray-camera"></span>Camera direction</div>
 </div>
 
 <script type="importmap">
