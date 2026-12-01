@@ -4,6 +4,9 @@ import * as THREE from
 import { GLTFLoader } from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
+import { EXRLoader } from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/EXRLoader.js';
+
 // Gameplay and scenery tuning values.
 const PLAYER_SPEED = 5;
 const GROUND_SIZE = 100;
@@ -104,10 +107,11 @@ function addLighting()
     scene.add(sun);
 }
 
-// Build the ground plane with tiled rock color, normal, and roughness maps.
+// Build the ground plane with tiled sand color, normal, and roughness maps.
 function addGround()
 {
     const textureLoader = new THREE.TextureLoader();
+    const exrLoader = new EXRLoader();
     const loadGroundTexture = path=>
     {
         const texture = textureLoader.load(path);
@@ -116,15 +120,23 @@ function addGround()
         texture.repeat.set(20, 20);
         return texture;
     };
-    const colorMap = loadGroundTexture("textures/RocksColor.jpg");
+    const loadGroundExrTexture = path=>
+    {
+        const texture = exrLoader.load(path);
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(20, 20);
+        return texture;
+    };
+    const colorMap = loadGroundTexture("sand_03_diff_1k.jpg");
     colorMap.colorSpace = THREE.SRGBColorSpace;
 
     const ground = new THREE.Mesh(
         new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE),
         new THREE.MeshStandardMaterial({
             map: colorMap,
-            normalMap: loadGroundTexture("textures/RocksNormal.jpg"),
-            roughnessMap: loadGroundTexture("textures/RocksRough.jpg")
+            normalMap: loadGroundExrTexture("sand_03_nor_gl_1k.exr"),
+            roughnessMap: loadGroundExrTexture("sand_03_rough_1k.exr")
         })
     );
 
