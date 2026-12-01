@@ -184,6 +184,31 @@ function loadPlayer()
     );
 }
 
+// Place the sunken ship on the seabed.
+function addSunkenShip()
+{
+    const loader = new GLTFLoader();
+
+    loader.load(
+        "sunken_ship_low_poly.glb",
+        gltf=>{
+            const ship = gltf.scene;
+            const bounds = new THREE.Box3().setFromObject(ship);
+            const size = bounds.getSize(new THREE.Vector3());
+            const largestDimension = Math.max(size.x, size.y, size.z);
+
+            if(largestDimension > 0)
+                ship.scale.setScalar(12 / largestDimension);
+            ship.position.set(-18, 5, -18);
+            
+
+            scene.add(ship);
+        },
+        undefined,
+        ()=>setMessage("The sunken ship could not load. Check sunken_ship_low_poly.glb and the browser console.")
+    );
+}
+
 // Convert keyboard codes and letter keys into common control names.
 function getInputKey(event)
 {
@@ -333,6 +358,7 @@ function initialize()
 
     addLighting();
     addGround();
+    addSunkenShip();
     addCameraDebugVisuals();
     setupKeyboardControls();
     loadPlayer();
