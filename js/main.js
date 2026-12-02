@@ -200,15 +200,8 @@ function addSunkenShip()
         "sunken_ship_low_poly.glb",
         gltf=>{
             const ship = gltf.scene;
-            const bounds = new THREE.Box3().setFromObject(ship);
-            const size = bounds.getSize(new THREE.Vector3());
-            const largestDimension = Math.max(size.x, size.y, size.z);
-
-            if(largestDimension > 0)
-                ship.scale.setScalar(12 / largestDimension);
-            ship.position.set(-18, 5, -18);
-            
-
+            ship.scale.set(10,10,10);
+            ship.position.set(-18, 8, -18);
             scene.add(ship);
             addCollisionObstacle(ship);
         },
@@ -228,17 +221,8 @@ function addSceneryModel(path, placements, targetSize, collidable = false)
             for(const placement of placements)
             {
                 const model = gltf.scene.clone(true);
-                const bounds = new THREE.Box3().setFromObject(model);
-                const size = bounds.getSize(new THREE.Vector3());
-                const largestDimension = Math.max(size.x, size.y, size.z);
-
-                if(largestDimension > 0)
-                    model.scale.setScalar(targetSize / largestDimension);
-
-                const scaledBounds = new THREE.Box3().setFromObject(model);
+                model.scale.set(0.2,0.2,0.2);
                 model.position.set(placement.x, 0, placement.z);
-                model.position.y -= scaledBounds.min.y;
-                model.rotation.y = placement.rotation || 0;
 
                 scene.add(model);
                 if(collidable)
@@ -271,7 +255,6 @@ function addCoralAndSeaweed()
             { x: 29, z: 12, rotation: 0.9 },
             { x: -2, z: 22, rotation: 1.5 }
         ],
-        3,
         true
     );
 
@@ -296,7 +279,6 @@ function addCoralAndSeaweed()
             { x: 3, z: 3, rotation: 1.2 },
             { x: 33, z: 20, rotation: 2.6 }
         ],
-        2.5
     );
 }
 
@@ -470,7 +452,30 @@ function initialize()
     addCameraDebugVisuals();
     setupKeyboardControls();
     loadPlayer();
+const rockLoader = new GLTFLoader();
+rockLoader.load(
+    "crystal_stone_rock.glb",
+    gltf=>{
+        const rockPlacements = [
+            { x: 6, z: -12, scale: 1, rotation: 0 },
+            { x: -27, z: -24, scale: 0.75, rotation: 0.8 },
+            { x: 29, z: -30, scale: 0.85, rotation: 1.7 },
+            { x: -34, z: 15, scale: 0.7, rotation: 2.4 },
+            { x: 28, z: 28, scale: 0.9, rotation: 3.1 },
+            { x: 2, z: 37, scale: 0.65, rotation: 4.2 }
+        ];
 
+        for(const placement of rockPlacements)
+        {
+            const rock = gltf.scene.clone(true);
+            rock.position.set(placement.x, 0, placement.z);
+            rock.scale.set(10,10,10);
+            scene.add(rock);
+        }
+    },
+    undefined,
+    ()=>setMessage("The crystal rock could not load. Check crystal_stone_rock.glb and the browser console.")
+);
     clock = new THREE.Clock();
     window.addEventListener("resize", handleResize);
     animate();
