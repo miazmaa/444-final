@@ -38,6 +38,7 @@ let raycastLine;
 let rayMapContext;
 let player;
 let mixer;
+let clownfishMixer;
 let swimAction;
 let isSwimming = false;
 const playerBox = new THREE.Box3();
@@ -183,6 +184,35 @@ function loadPlayer()
         onPlayerLoaded,
         undefined,
         ()=>setMessage("The shark model could not load. Check models/Shark.glb and the browser console.")
+    );
+}
+
+// Load the clownfish at a new random position each time the game starts.
+function addClownfish()
+{
+    const loader = new GLTFLoader();
+
+    loader.load(
+        "models/clownfish.glb",
+        gltf=>{
+            const clownfish = gltf.scene;
+            const spawnRange = GROUND_SIZE / 2 - 10;
+            clownfish.scale.set(0.3,0.3,0.3);
+            clownfish.position.set(
+                (Math.random() * 2 - 1) * spawnRange,
+                2,
+                (Math.random() * 2 - 1) * spawnRange
+            );
+            clownfish.rotation.y = Math.random() * Math.PI * 2;
+            scene.add(clownfish);
+
+            clownfishMixer = new THREE.AnimationMixer(clownfish);
+            const swimClip = gltf.animations.find(clip=>/swim/i.test(clip.name));
+            if(swimClip)
+                clownfishMixer.clipAction(swimClip).play();
+        },
+        undefined,
+        ()=>setMessage("The clownfish could not load. Check models/clownfish.glb and the browser console.")
     );
 }
 
@@ -423,6 +453,8 @@ function animate()
 
     if(mixer)
         mixer.update(delta);
+    if(clownfishMixer)
+        clownfishMixer.update(delta);
 
     if(player)
         updateCamera();
@@ -450,6 +482,7 @@ function initialize()
     addGround();
     addSunkenShip();
     addCoralAndSeaweed();
+    addClownfish();
     addCameraDebugVisuals();
     setupKeyboardControls();
     loadPlayer();
