@@ -104,8 +104,8 @@ function addLighting()
 {
     scene.add(new THREE.AmbientLight(0xffffff, 2));
 
-    const sun = new THREE.DirectionalLight(0xffffff, 2);
-    sun.position.set(10, 15, 10);
+    const sun = new THREE.DirectionalLight(0xffffff, 4);
+    sun.position.set(0, 15, 10);
     scene.add(sun);
 }
 
