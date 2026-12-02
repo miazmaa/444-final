@@ -211,7 +211,7 @@ function addSunkenShip()
 }
 
 // Add repeated instances of a seabed plant or coral model.
-function addSceneryModel(path, placements, targetSize, collidable = false)
+function addSceneryModel(path, placements, scale, collidable = false)
 {
     const loader = new GLTFLoader();
 
@@ -221,7 +221,7 @@ function addSceneryModel(path, placements, targetSize, collidable = false)
             for(const placement of placements)
             {
                 const model = gltf.scene.clone(true);
-                model.scale.set(0.2,0.2,0.2);
+                model.scale.setScalar(scale);
                 model.position.set(placement.x, 0, placement.z);
 
                 scene.add(model);
@@ -255,7 +255,7 @@ function addCoralAndSeaweed()
             { x: 29, z: 12, rotation: 0.9 },
             { x: -2, z: 22, rotation: 1.5 }
         ],
-        true
+        0.2
     );
 
     addSceneryModel(
@@ -279,6 +279,7 @@ function addCoralAndSeaweed()
             { x: 3, z: 3, rotation: 1.2 },
             { x: 33, z: 20, rotation: 2.6 }
         ],
+        4
     );
 }
 
@@ -452,30 +453,44 @@ function initialize()
     addCameraDebugVisuals();
     setupKeyboardControls();
     loadPlayer();
-const rockLoader = new GLTFLoader();
-rockLoader.load(
-    "crystal_stone_rock.glb",
-    gltf=>{
-        const rockPlacements = [
-            { x: 6, z: -12, scale: 1, rotation: 0 },
-            { x: -27, z: -24, scale: 0.75, rotation: 0.8 },
-            { x: 29, z: -30, scale: 0.85, rotation: 1.7 },
-            { x: -34, z: 15, scale: 0.7, rotation: 2.4 },
-            { x: 28, z: 28, scale: 0.9, rotation: 3.1 },
-            { x: 2, z: 37, scale: 0.65, rotation: 4.2 }
-        ];
+    const rockLoader = new GLTFLoader();
+    rockLoader.load(
+        "crystal_stone_rock.glb",
+        gltf=>{
+            const colorMap = new THREE.TextureLoader().load(
+                "rocks_ground_04_diff_1k.jpg"
+            );
+            const exrLoader = new EXRLoader();
+            const rockMaterial = new THREE.MeshStandardMaterial({
+                map: colorMap,
+                normalMap: exrLoader.load("rocks_ground_04_nor_gl_1k.exr"),
+                roughnessMap: exrLoader.load("rocks_ground_04_rough_1k.exr")
+            });
+            gltf.scene.traverse(object=>{
+                if(object.isMesh)
+                    object.material = rockMaterial;
+            });
 
-        for(const placement of rockPlacements)
-        {
-            const rock = gltf.scene.clone(true);
-            rock.position.set(placement.x, 0, placement.z);
-            rock.scale.set(10,10,10);
-            scene.add(rock);
-        }
-    },
-    undefined,
-    ()=>setMessage("The crystal rock could not load. Check crystal_stone_rock.glb and the browser console.")
-);
+            const rockPlacements = [
+                { x: 6, z: -12, scale: 1, rotation: 0 },
+                { x: -27, z: -24, scale: 0.75, rotation: 0.8 },
+                { x: 29, z: -30, scale: 0.85, rotation: 1.7 },
+                { x: -34, z: 15, scale: 0.7, rotation: 2.4 },
+                { x: 28, z: 28, scale: 0.9, rotation: 3.1 },
+                { x: 2, z: 37, scale: 0.65, rotation: 4.2 }
+            ];
+            for(const placement of rockPlacements)
+            {
+                const rock = gltf.scene.clone(true);
+                rock.position.set(placement.x, 0, placement.z);
+                rock.scale.set(10,10,10);
+                rock.rotation.y = placement.rotation;
+                scene.add(rock);
+            }
+        },
+        undefined,
+        ()=>setMessage("The crystal rock could not load. Check crystal_stone_rock.glb and the browser console.")
+    );
     clock = new THREE.Clock();
     window.addEventListener("resize", handleResize);
     animate();
