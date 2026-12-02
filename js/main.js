@@ -40,6 +40,8 @@ let player;
 let mixer;
 let swimAction;
 let isSwimming = false;
+const playerBox = new THREE.Box3();
+const collisionBoxes = [];
 
 // Create the world scene and its sky-colored background.
 function createScene()
@@ -184,6 +186,12 @@ function loadPlayer()
     );
 }
 
+// Store a world-space bounding box for a collidable object.
+function addCollisionObstacle(object)
+{
+    collisionBoxes.push(new THREE.Box3().setFromObject(object));
+}
+
 function addSunkenShip()
 {
     const loader = new GLTFLoader();
@@ -202,6 +210,7 @@ function addSunkenShip()
             
 
             scene.add(ship);
+            addCollisionObstacle(ship);
         },
         undefined,
         ()=>setMessage("The sunken ship could not load. Check sunken_ship_low_poly.glb and the browser console.")
@@ -209,7 +218,7 @@ function addSunkenShip()
 }
 
 // Add repeated instances of a seabed plant or coral model.
-function addSceneryModel(path, placements, targetSize)
+function addSceneryModel(path, placements, targetSize, collidable = false)
 {
     const loader = new GLTFLoader();
 
@@ -232,6 +241,8 @@ function addSceneryModel(path, placements, targetSize)
                 model.rotation.y = placement.rotation || 0;
 
                 scene.add(model);
+                if(collidable)
+                    addCollisionObstacle(model);
             }
         },
         undefined,
@@ -248,9 +259,20 @@ function addCoralAndSeaweed()
             { x: -10, z: -8, rotation: 0.4 },
             { x: 7, z: 8, rotation: 1.1 },
             { x: 18, z: -12, rotation: 2.2 },
-            { x: -16, z: 14, rotation: 0.8 }
+            { x: -16, z: 14, rotation: 0.8 },
+            { x: -38, z: -34, rotation: 1.7 },
+            { x: -8, z: -36, rotation: 2.8 },
+            { x: 27, z: -37, rotation: 0.2 },
+            { x: 39, z: -13, rotation: 1.3 },
+            { x: -39, z: 2, rotation: 2.5 },
+            { x: -27, z: 36, rotation: 0.6 },
+            { x: 5, z: 39, rotation: 1.9 },
+            { x: 37, z: 34, rotation: 2.9 },
+            { x: 29, z: 12, rotation: 0.9 },
+            { x: -2, z: 22, rotation: 1.5 }
         ],
-        3
+        3,
+        true
     );
 
     addSceneryModel(
@@ -261,7 +283,18 @@ function addCoralAndSeaweed()
             { x: 9, z: 15, rotation: 0.7 },
             { x: 14, z: 6, rotation: 2.1 },
             { x: -14, z: -5, rotation: 1.8 },
-            { x: 4, z: -14, rotation: 0.5 }
+            { x: 4, z: -14, rotation: 0.5 },
+            { x: -34, z: -20, rotation: 2.4 },
+            { x: -18, z: -38, rotation: 1.1 },
+            { x: 13, z: -32, rotation: 2.7 },
+            { x: 38, z: -31, rotation: 0.4 },
+            { x: 36, z: -1, rotation: 1.6 },
+            { x: 22, z: 31, rotation: 2.2 },
+            { x: -11, z: 35, rotation: 0.9 },
+            { x: -37, z: 29, rotation: 1.9 },
+            { x: -40, z: 11, rotation: 0.3 },
+            { x: 3, z: 3, rotation: 1.2 },
+            { x: 33, z: 20, rotation: 2.6 }
         ],
         2.5
     );
@@ -315,6 +348,13 @@ function getMovement()
     return { x, z, length, moving: length > 0 };
 }
 
+// Check the player's current bounds against the obstacle bounds.
+function collidesWithObstacle()
+{
+    playerBox.setFromObject(player);
+    return collisionBoxes.some(bounds=>playerBox.intersectsBox(bounds));
+}
+
 // Play the swim animation while the shark is moving.
 function updateMovementAnimation(moving)
 {
@@ -340,8 +380,17 @@ function updatePlayerPosition(delta, movement)
         x: player.position.x + movement.x / movement.length * PLAYER_SPEED * delta,
         z: player.position.z + movement.z / movement.length * PLAYER_SPEED * delta
     };
+
+    const previousX = player.position.x;
     player.position.x = proposedPosition.x;
+    if(collidesWithObstacle())
+        player.position.x = previousX;
+
+    const previousZ = player.position.z;
     player.position.z = proposedPosition.z;
+    if(collidesWithObstacle())
+        player.position.z = previousZ;
+
     player.rotation.y = Math.atan2(movement.x, movement.z);
 }
 
