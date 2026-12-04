@@ -179,7 +179,7 @@ function onPlayerLoaded(gltf)
 
     mixer = new THREE.AnimationMixer(player);
     setupPlayerAnimations(gltf.animations);
-    setMessage("Use the movement keys to swim.");
+    setMessage("Eat the clownfish to win!");
 }
 
 // Load the shark player asset.
