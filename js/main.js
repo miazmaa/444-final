@@ -44,12 +44,15 @@ let isSwimming = false;
 const playerBox = new THREE.Box3();
 const collisionBoxes = [];
 
-// Create the world scene and its sky-colored background.
+// Create the world scene and load the water-ripple background.
 function createScene()
 {
-    const newScene = new THREE.Scene();
-    newScene.background = new THREE.Color(0x87ceeb);
-    return newScene;
+    const water = new THREE.Scene();
+    const background = new THREE.TextureLoader().load(
+        "2006.i309.013.water ripple sunshine effect background realistic.jpg"
+    );
+    water.background = background;
+    return water;
 }
 
 // Create the perspective camera used to follow the player.
