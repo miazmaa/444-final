@@ -10,6 +10,9 @@ import { EXRLoader } from
 // Gameplay and scenery tuning values.
 const PLAYER_SPEED = 5;
 const GROUND_SIZE = 100;
+const PLAYER_COLLISION_SCALE = 0.5;
+const OBSTACLE_COLLISION_SCALE = 0.5;
+const MAX_OBSTACLE_COLLISION_SIZE = 4;
 const RAYCAST_DEBUG_LENGTH = 30;
 const RAYCAST_MAP_RANGE = 15;
 const CENTER_SCREEN = new THREE.Vector2(0, 0);
@@ -36,6 +39,7 @@ let renderer;
 let cameraHelper;
 let raycastLine;
 let rayMapContext;
+let underwaterMusic;
 let player;
 let mixer;
 let clownfishMixer;
@@ -201,13 +205,18 @@ function addClownfish()
             const clownfish = gltf.scene;
             const spawnRange = GROUND_SIZE / 2 - 10;
             clownfish.scale.set(0.3,0.3,0.3);
-            clownfish.position.set(
-                (Math.random() * 2 - 1) * spawnRange,
-                2,
-                (Math.random() * 2 - 1) * spawnRange
-            );
+            let spawnX;
+            let spawnZ;
+            do
+            {
+                spawnX = (Math.random() * 2 - 1) * spawnRange;
+                spawnZ = (Math.random() * 2 - 1) * spawnRange;
+            }
+            while(Math.hypot(spawnX, spawnZ) < 6);
+            clownfish.position.set(spawnX, 2, spawnZ);
             clownfish.rotation.y = Math.random() * Math.PI * 2;
             scene.add(clownfish);
+            addCollisionObstacle(clownfish);
 
             clownfishMixer = new THREE.AnimationMixer(clownfish);
             const swimClip = gltf.animations.find(clip=>/swim/i.test(clip.name));
@@ -222,7 +231,21 @@ function addClownfish()
 // Store a world-space bounding box for a collidable object.
 function addCollisionObstacle(object)
 {
-    collisionBoxes.push(new THREE.Box3().setFromObject(object));
+    collisionBoxes.push(getCollisionBounds(
+        object,
+        OBSTACLE_COLLISION_SCALE,
+        MAX_OBSTACLE_COLLISION_SIZE
+    ));
+}
+
+function getCollisionBounds(object, scale, maxSize = Infinity)
+{
+    const bounds = new THREE.Box3().setFromObject(object);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const size = bounds.getSize(new THREE.Vector3())
+        .multiplyScalar(scale)
+        .min(new THREE.Vector3(maxSize, maxSize, maxSize));
+    return bounds.setFromCenterAndSize(center, size);
 }
 
 function addSunkenShip()
@@ -288,7 +311,8 @@ function addCoralAndSeaweed()
             { x: 29, z: 12, rotation: 0.9 },
             { x: -2, z: 22, rotation: 1.5 }
         ],
-        0.2
+        0.2,
+        true
     );
 
     addSceneryModel(
@@ -312,7 +336,8 @@ function addCoralAndSeaweed()
             { x: 3, z: 3, rotation: 1.2 },
             { x: 33, z: 20, rotation: 2.6 }
         ],
-        4
+        4,
+        true
     );
 }
 
@@ -367,7 +392,7 @@ function getMovement()
 // Check the player's current bounds against the obstacle bounds.
 function collidesWithObstacle()
 {
-    playerBox.setFromObject(player);
+    playerBox.copy(getCollisionBounds(player, PLAYER_COLLISION_SCALE));
     return collisionBoxes.some(bounds=>playerBox.intersectsBox(bounds));
 }
 
@@ -434,7 +459,20 @@ function updateCameraDebugVisuals()
         rayEnd
     ]);
 }
-
+function setupAudio()
+{
+    const listener = new THREE.AudioListener();
+    camera.add(listener);
+    underwaterMusic = new THREE.Audio(listener);
+    new THREE.AudioLoader().load("leberch-underwater-590441.mp3", buffer=>
+    {
+        underwaterMusic.setBuffer(buffer);
+        underwaterMusic.setLoop(true);
+        underwaterMusic.setVolume(0.5);
+        underwaterMusic.play();
+    });
+    underwaterMusic.setLoop(true);
+}
 // Update player position and movement animation for this frame.
 function updatePlayer(delta)
 {
@@ -489,6 +527,7 @@ function initialize()
     addCameraDebugVisuals();
     setupKeyboardControls();
     loadPlayer();
+    setupAudio();
     const rockLoader = new GLTFLoader();
     rockLoader.load(
         "crystal_stone_rock.glb",
@@ -522,6 +561,7 @@ function initialize()
                 rock.scale.set(10,10,10);
                 rock.rotation.y = placement.rotation;
                 scene.add(rock);
+                addCollisionObstacle(rock);
             }
         },
         undefined,
