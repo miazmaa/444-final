@@ -13,12 +13,6 @@ const GROUND_SIZE = 100;
 const PLAYER_COLLISION_SCALE = 0.5;
 const OBSTACLE_COLLISION_SCALE = 0.5;
 const MAX_OBSTACLE_COLLISION_SIZE = 4;
-const RAYCAST_DEBUG_LENGTH = 30;
-const RAYCAST_MAP_RANGE = 15;
-const CENTER_SCREEN = new THREE.Vector2(0, 0);
-// [RAYCAST] Raycaster for the camera debug view.
-const debugRaycaster = new THREE.Raycaster();
-debugRaycaster.far = RAYCAST_DEBUG_LENGTH;
 
 // Shared input state and the objects/actions used throughout the scene.
 const keys = Object.create(null);
@@ -36,17 +30,16 @@ const movementKeys = {
 let scene;
 let camera;
 let renderer;
-let cameraHelper;
-let raycastLine;
-let rayMapContext;
 let underwaterMusic;
 let player;
 let mixer;
+let clownfish;
 let clownfishMixer;
 let swimAction;
 let isSwimming = false;
 const playerBox = new THREE.Box3();
-const collisionBoxes = [];
+const obstacleBox = new THREE.Box3();
+const collisionObjects = [];
 
 // Create the world scene and load the water-ripple background.
 function createScene()
@@ -86,25 +79,6 @@ function createRenderer()
     );
     document.body.appendChild(newRenderer.domElement);
     return newRenderer;
-}
-
-// [RAYCAST] Create the visible camera debug line.
-function addCameraDebugVisuals()
-{
-    rayMapContext = document.getElementById("ray-debug").getContext("2d");
-
-    cameraHelper = new THREE.CameraHelper(camera);
-    scene.add(cameraHelper);
-
-    raycastLine = new THREE.Line(
-        new THREE.BufferGeometry(),
-        new THREE.LineBasicMaterial({
-            color: 0xff3b30,
-            depthTest: false
-        })
-    );
-    raycastLine.frustumCulled = false;
-    scene.add(raycastLine);
 }
 
 // Add ambient and directional light to the scene.
@@ -202,7 +176,7 @@ function addClownfish()
     loader.load(
         "models/clownfish.glb",
         gltf=>{
-            const clownfish = gltf.scene;
+            clownfish = gltf.scene;
             const spawnRange = GROUND_SIZE / 2 - 10;
             clownfish.scale.set(0.3,0.3,0.3);
             let spawnX;
@@ -231,11 +205,7 @@ function addClownfish()
 // Store a world-space bounding box for a collidable object.
 function addCollisionObstacle(object)
 {
-    collisionBoxes.push(getCollisionBounds(
-        object,
-        OBSTACLE_COLLISION_SCALE,
-        MAX_OBSTACLE_COLLISION_SIZE
-    ));
+    collisionObjects.push(object);
 }
 
 function getCollisionBounds(object, scale, maxSize = Infinity)
@@ -393,7 +363,21 @@ function getMovement()
 function collidesWithObstacle()
 {
     playerBox.copy(getCollisionBounds(player, PLAYER_COLLISION_SCALE));
-    return collisionBoxes.some(bounds=>playerBox.intersectsBox(bounds));
+    eatClownfish();
+    return collisionObjects.some(object=>{
+        if(object === clownfish)
+            return false;
+
+        obstacleBox.copy(getCollisionBounds(
+            object,
+            OBSTACLE_COLLISION_SCALE,
+            MAX_OBSTACLE_COLLISION_SIZE
+        ));
+        return playerBox.min.x <= obstacleBox.max.x &&
+            playerBox.max.x >= obstacleBox.min.x &&
+            playerBox.min.z <= obstacleBox.max.z &&
+            playerBox.max.z >= obstacleBox.min.z;
+    });
 }
 
 // Play the swim animation while the shark is moving.
@@ -422,6 +406,16 @@ function updatePlayerPosition(delta, movement)
         z: player.position.z + movement.z / movement.length * PLAYER_SPEED * delta
     };
 
+    if(proposedPosition.x > GROUND_SIZE / 2)
+        proposedPosition.x = GROUND_SIZE / 2;
+    else if(proposedPosition.x < -GROUND_SIZE / 2)
+        proposedPosition.x = -GROUND_SIZE / 2;
+
+    if(proposedPosition.z > GROUND_SIZE / 2)
+        proposedPosition.z = GROUND_SIZE / 2;
+    else if(proposedPosition.z < -GROUND_SIZE / 2)
+        proposedPosition.z = -GROUND_SIZE / 2;
+
     const previousX = player.position.x;
     player.position.x = proposedPosition.x;
     if(collidesWithObstacle())
@@ -443,22 +437,6 @@ function updateCamera()
     camera.lookAt(player.position);
 }
 
-// [RAYCAST] Cast from screen center to show the camera's forward direction.
-function updateCameraDebugVisuals()
-{
-    camera.updateMatrixWorld(true);
-    cameraHelper.update();
-    debugRaycaster.setFromCamera(CENTER_SCREEN, camera);
-    const rayEnd = debugRaycaster.ray.at(
-        RAYCAST_DEBUG_LENGTH,
-        new THREE.Vector3()
-    );
-
-    raycastLine.geometry.setFromPoints([
-        debugRaycaster.ray.origin,
-        rayEnd
-    ]);
-}
 function setupAudio()
 {
     const listener = new THREE.AudioListener();
@@ -481,7 +459,30 @@ function updatePlayer(delta)
 
     const movement = getMovement();
     updatePlayerPosition(delta, movement);
+    eatClownfish();
     updateMovementAnimation(movement.moving);
+}
+
+function eatClownfish()
+{
+    if(!clownfish)
+        return;
+
+    const distance = Math.hypot(
+        player.position.x - clownfish.position.x,
+        player.position.z - clownfish.position.z
+    );
+    if(distance > 3)
+        return;
+
+    scene.remove(clownfish);
+    const collisionIndex = collisionObjects.indexOf(clownfish);
+    if(collisionIndex !== -1)
+        collisionObjects.splice(collisionIndex, 1);
+    clownfishMixer.stopAllAction();
+    clownfishMixer.uncacheRoot(clownfish);
+    clownfish = null;
+    clownfishMixer = null;
 }
 
 // Run all per-frame updates, then render the current scene.
@@ -499,7 +500,6 @@ function animate()
 
     if(player)
         updateCamera();
-    updateCameraDebugVisuals();
 
     renderer.render(scene, camera);
 }
@@ -524,7 +524,6 @@ function initialize()
     addSunkenShip();
     addCoralAndSeaweed();
     addClownfish();
-    addCameraDebugVisuals();
     setupKeyboardControls();
     loadPlayer();
     setupAudio();

@@ -17,68 +17,12 @@
             font-size:24px;
         }
 
-        #ray-debug {
-            position:fixed;
-            top:16px;
-            right:16px;
-            width:180px;
-            height:180px;
-            border:1px solid rgba(255,255,255,0.65);
-            background:rgba(12,18,24,0.92);
-            pointer-events:none;
-        }
-
-        #ray-legend {
-            position:fixed;
-            top:204px;
-            right:16px;
-            width:180px;
-            box-sizing:border-box;
-            padding:8px 10px;
-            border:1px solid rgba(255,255,255,0.65);
-            background:rgba(12,18,24,0.92);
-            color:#f2f5f7;
-            font:12px/1.6 sans-serif;
-            pointer-events:none;
-        }
-
-        #ray-legend div {
-            display:flex;
-            align-items:center;
-            gap:7px;
-        }
-
-        .ray-swatch {
-            width:9px;
-            height:3px;
-            flex:none;
-        }
-
-        .ray-camera { background:#ff3b30; }
-        @media (max-width:480px) {
-            #ray-debug {
-                top:8px;
-                right:8px;
-                width:140px;
-                height:140px;
-            }
-
-            #ray-legend {
-                top:156px;
-                right:8px;
-                width:140px;
-            }
-        }
     </style>
 </head>
 
 <body>
 
 <div id="message"></div>
-<canvas id="ray-debug" width="180" height="180" aria-label="Top-down camera and raycast debug view"></canvas>
-<div id="ray-legend" aria-label="Raycast line colors">
-    <div><span class="ray-swatch ray-camera"></span>Camera direction</div>
-</div>
 
 <script type="importmap">
     {
