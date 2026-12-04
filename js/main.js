@@ -31,6 +31,7 @@ let scene;
 let camera;
 let renderer;
 let underwaterMusic;
+let chompSound;
 let player;
 let mixer;
 let clownfish;
@@ -449,6 +450,12 @@ function setupAudio()
         underwaterMusic.setVolume(0.5);
         underwaterMusic.play();
     });
+    chompSound = new THREE.Audio(listener);
+    new THREE.AudioLoader().load("chomp.mp3", buffer=>
+    {
+        chompSound.setBuffer(buffer);
+        chompSound.setVolume(0.8);
+    });
     underwaterMusic.setLoop(true);
 }
 // Update player position and movement animation for this frame.
@@ -475,6 +482,8 @@ function eatClownfish()
     if(distance > 3)
         return;
 
+    if(chompSound?.buffer)
+        chompSound.play();
     scene.remove(clownfish);
     const collisionIndex = collisionObjects.indexOf(clownfish);
     if(collisionIndex !== -1)
