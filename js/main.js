@@ -42,7 +42,7 @@ const playerBox = new THREE.Box3();
 const obstacleBox = new THREE.Box3();
 const collisionObjects = [];
 
-// Create the world scene and load the water-ripple background.
+// Create the world scene and load background.
 function createScene()
 {
     const water = new THREE.Scene();
@@ -92,7 +92,6 @@ function addLighting()
     scene.add(sun);
 }
 
-// Build the ground plane with tiled sand color, normal, and roughness maps.
 function addGround()
 {
     const textureLoader = new THREE.TextureLoader();
@@ -236,8 +235,6 @@ function addSunkenShip()
         ()=>setMessage("The sunken ship could not load. Check sunken_ship_low_poly.glb and the browser console.")
     );
 }
-
-// Add repeated instances of a seabed plant or coral model.
 function addSceneryModel(path, placements, scale, collidable = false)
 {
     const loader = new GLTFLoader();
@@ -261,7 +258,6 @@ function addSceneryModel(path, placements, scale, collidable = false)
     );
 }
 
-// Decorate the seabed with coral and seaweed.
 function addCoralAndSeaweed()
 {
     addSceneryModel(
@@ -360,7 +356,7 @@ function getMovement()
     return { x, z, length, moving: length > 0 };
 }
 
-// Check the player's current bounds against the obstacle bounds.
+// Collision detection
 function collidesWithObstacle()
 {
     playerBox.copy(getCollisionBounds(player, PLAYER_COLLISION_SCALE));
