@@ -289,23 +289,23 @@ function addCoralAndSeaweed()
     addSceneryModel(
         "models/seaweed.glb",
         [
-            { x: -8, z: 12, rotation: 0.2 },
-            { x: -5, z: 14, rotation: 1.4 },
-            { x: 9, z: 15, rotation: 0.7 },
-            { x: 14, z: 6, rotation: 2.1 },
-            { x: -14, z: -5, rotation: 1.8 },
+            { x: -22, z: 4, rotation: 0.2 },
+            { x: -22, z: -8, rotation: 1.4 },
+            { x: 14, z: 17, rotation: 0.7 },
+            { x: 20, z: 6, rotation: 2.1 },
+            { x: -34, z: -6, rotation: 1.8 },
             { x: 4, z: -14, rotation: 0.5 },
-            { x: -34, z: -20, rotation: 2.4 },
-            { x: -18, z: -38, rotation: 1.1 },
+            { x: -32, z: -18, rotation: 2.4 },
+            { x: -16, z: -32, rotation: 1.1 },
             { x: 13, z: -32, rotation: 2.7 },
-            { x: 38, z: -31, rotation: 0.4 },
-            { x: 36, z: -1, rotation: 1.6 },
-            { x: 22, z: 31, rotation: 2.2 },
-            { x: -11, z: 35, rotation: 0.9 },
-            { x: -37, z: 29, rotation: 1.9 },
-            { x: -40, z: 11, rotation: 0.3 },
-            { x: 3, z: 3, rotation: 1.2 },
-            { x: 33, z: 20, rotation: 2.6 }
+            { x: 38, z: -24, rotation: 0.4 },
+            { x: 34, z: -4, rotation: 1.6 },
+            { x: 16, z: 26, rotation: 2.2 },
+            { x: -8, z: 30, rotation: 0.9 },
+            { x: -38, z: 22, rotation: 1.9 },
+            { x: -34, z: 8, rotation: 0.3 },
+            { x: -10, z: 2, rotation: 1.2 },
+            { x: 38, z: 22, rotation: 2.6 }
         ],
         4,
         true
@@ -555,12 +555,12 @@ function initialize()
             });
 
             const rockPlacements = [
-                { x: 6, z: -12, scale: 1, rotation: 0 },
-                { x: -27, z: -24, scale: 0.75, rotation: 0.8 },
-                { x: 29, z: -30, scale: 0.85, rotation: 1.7 },
-                { x: -34, z: 15, scale: 0.7, rotation: 2.4 },
-                { x: 28, z: 28, scale: 0.9, rotation: 3.1 },
-                { x: 2, z: 37, scale: 0.65, rotation: 4.2 }
+                { x: -5, z: -24, scale: 1, rotation: 0 },
+                { x: -24, z: -22, scale: 0.75, rotation: 0.8 },
+                { x: 22, z: -26, scale: 0.85, rotation: 1.7 },
+                { x: -28, z: 20, scale: 0.7, rotation: 2.4 },
+                { x: 29, z: 24, scale: 0.9, rotation: 3.1 },
+                { x: -10, z: 42, scale: 0.65, rotation: 4.2 }
             ];
             for(const placement of rockPlacements)
             {
